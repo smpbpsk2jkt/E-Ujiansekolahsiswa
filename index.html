@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Peserta Ujian • Portal Siswa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[10000] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Sederhana (Tanpa Tombol Admin) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+                <img id="header-logo" src="https://placehold.co/80x80/1e3a8a/ffffff?text=LOGO" onerror="this.src='https://placehold.co/80x80/1e3a8a/ffffff?text=LOGO'" alt="Logo Sekolah" class="w-10 h-10 rounded-xl object-contain border border-slate-200 bg-white shrink-0">
+                <div class="min-w-0">
+                    <h1 id="header-school-name" class="font-extrabold text-slate-900 text-sm sm:text-base truncate">SMP NEGERI / SWASTA</h1>
+                    <p class="text-[11px] text-slate-500 font-medium truncate">Portal Resmi Peserta Ujian</p>
+                </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-lock"></i> Mode Siswa
+            </span>
+        </div>
+    </header>
+
+    <!-- Halaman Login Siswa -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-br from-indigo-700 via-blue-700 to-slate-900 p-6 sm:p-8 text-center text-white">
+                <div class="w-20 h-20 mx-auto mb-3 bg-white rounded-2xl p-2 shadow-lg flex items-center justify-center">
+                    <img id="login-logo" src="https://placehold.co/120x120/1e3a8a/ffffff?text=LOGO" onerror="this.src='https://placehold.co/120x120/1e3a8a/ffffff?text=LOGO'" alt="Logo" class="w-full h-full object-contain rounded-xl">
+                </div>
+                <h2 id="login-school-name" class="text-xl font-extrabold tracking-tight">SMP NEGERI / SWASTA</h2>
+                <p id="login-subtitle" class="text-xs text-blue-100 mt-1">Sumatif Akhir Semester • Login Peserta Ujian</p>
+                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-semibold">
+                    <i class="fa-solid fa-shield-halved text-amber-300"></i>
+                    <span>Akses Khusus Peserta Ujian</span>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">NISN / No. Peserta</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="login-nisn" required autocomplete="off" placeholder="Masukkan NISN / No. Peserta" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password / Token Login</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="login-password" required placeholder="Masukkan password..." class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Masuk & Mulai Ujian</span>
+                    </button>
+                </form>
+
+                <!-- Ketentuan -->
+                <div class="mt-5 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 space-y-1">
+                    <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Ketentuan Ujian:</p>
+                    <p>• Gunakan NISN dan Password yang tertera pada kartu ujian.</p>
+                    <p>• Dilarang berpindah tab/aplikasi selama ujian berlangsung.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Menggunakan key penyimpanan yang sama dengan Exambro Pro
+        const STORAGE_KEY = 'exambro_pro_v3';
+
+        // Ganti URL ini dengan URL aplikasi utama Anda (misal: https://domainanda.com/exambro_pro.html?mode=siswa)
+        const TARGET_APP_URL = 'exambro_pro.html?mode=siswa';
+
+        const defaultStudents = [
+            { nisn: '12345', name: 'Jaka', class: 'VII A', room: 'R1', pass: '12345' },
+            { nisn: '8001', name: 'Siti Aminah', class: 'VIII A', room: 'R2', pass: '12345' },
+            { nisn: '9001', name: 'Budi Santoso', class: 'IX A', room: 'R3', pass: '12345' }
+        ];
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : { schoolName: 'SMP NEGERI / SWASTA', subtitle: 'Sumatif Akhir Semester • Login Peserta Ujian', logo: '', students: defaultStudents };
+            } catch (e) {
+                return { schoolName: 'SMP NEGERI / SWASTA', subtitle: 'Sumatif Akhir Semester • Login Peserta Ujian', logo: '', students: defaultStudents };
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl pointer-events-auto transition ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('login-password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const data = loadData();
+            const nisn = document.getElementById('login-nisn').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+            const students = data.students || defaultStudents;
+
+            const student = students.find(s => String(s.nisn).trim() === nisn);
+            if (!student) {
+                showToast(`NISN "${nisn}" tidak ditemukan.`, 'error');
+                return;
+            }
+            if (String(student.pass).trim() !== pass) {
+                showToast('Password / Token login salah!', 'error');
+                return;
+            }
+
+            // Catat log login ke localStorage Admin & Cloud (jika tersambung)
+            const logEntry = {
+                time: new Date().toLocaleString('id-ID'),
+                name: student.name,
+                cls: student.class,
+                action: 'Login via Portal Khusus Siswa'
+            };
+            try {
+                if (Array.isArray(data.logs)) {
+                    data.logs.unshift(logEntry);
+                    if (data.logs.length > 200) data.logs.pop();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                }
+                if (data.cloud && data.cloud.webhookUrl) {
+                    fetch(data.cloud.webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: JSON.stringify(logEntry)
+                    }).catch(() => {});
+                }
+            } catch (err) {}
+
+            // Simpan sesi sementara untuk auto-login di exambro_pro.html (tanpa login ulang)
+            sessionStorage.setItem('exambro_auto_login', JSON.stringify({
+                nisn: student.nisn,
+                pass: student.pass
+            }));
+
+            showToast(`Selamat datang, ${student.name}! Menghubungkan ke ruang ujian...`, 'success');
+            setTimeout(() => {
+                window.location.href = TARGET_APP_URL;
+            }, 800);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const data = loadData();
+            const logoUrl = data.logo || 'https://placehold.co/120x120/1e3a8a/ffffff?text=LOGO';
+            document.getElementById('header-logo').src = logoUrl;
+            document.getElementById('login-logo').src = logoUrl;
+            if (data.schoolName) {
+                document.getElementById('header-school-name').textContent = data.schoolName;
+                document.getElementById('login-school-name').textContent = data.schoolName;
+            }
+            if (data.subtitle) {
+                document.getElementById('login-subtitle').textContent = data.subtitle;
+            }
+        });
+    </script>
+</body>
+</html>
