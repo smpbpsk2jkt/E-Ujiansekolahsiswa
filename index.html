@@ -19,6 +19,19 @@
     <!-- Toast Notification -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[10000] flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- Overlay Pemicu Full Screen Otomatis (Muncul jika browser memblokir autoplay fullscreen) -->
+    <div id="fullscreen-overlay" onclick="enterFullScreen(true)" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-[10001] flex flex-col items-center justify-center p-6 text-center text-white cursor-pointer">
+        <div class="w-20 h-20 rounded-2xl bg-indigo-600 flex items-center justify-center mb-4 shadow-xl animate-bounce">
+            <i class="fa-solid fa-expand text-3xl"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold mb-2">Aktifkan Mode Layar Penuh</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-sm mb-6">Sentuh atau klik di mana saja pada layar ini untuk membuka Portal Ujian dalam mode Full Screen.</p>
+        <button type="button" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2">
+            <i class="fa-solid fa-maximize"></i>
+            <span>Buka Full Screen Sekarang</span>
+        </button>
+    </div>
+
     <!-- Header Sederhana (Tanpa Tombol Admin) -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -128,8 +141,29 @@
             input.type = input.type === 'password' ? 'text' : 'password';
         }
 
+        // Fungsi mengaktifkan mode Full Screen
+        function enterFullScreen(hideOverlay = false) {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+            if (req && !document.fullscreenElement) {
+                Promise.resolve(req.call(el)).then(() => {
+                    if (hideOverlay) {
+                        document.getElementById('fullscreen-overlay').classList.add('hidden');
+                    }
+                }).catch(() => {
+                    // Jika diblokir browser, tampilkan overlay satu klik
+                    if (!hideOverlay) {
+                        document.getElementById('fullscreen-overlay').classList.remove('hidden');
+                    }
+                });
+            } else if (hideOverlay) {
+                document.getElementById('fullscreen-overlay').classList.add('hidden');
+            }
+        }
+
         function handleStudentLogin(e) {
             e.preventDefault();
+            enterFullScreen(true);
             const data = loadData();
             const nisn = document.getElementById('login-nisn').value.trim();
             const pass = document.getElementById('login-password').value.trim();
@@ -191,6 +225,9 @@
             if (data.subtitle) {
                 document.getElementById('login-subtitle').textContent = data.subtitle;
             }
+
+            // Langsung aktifkan Full Screen saat halaman mode siswa dibuka
+            enterFullScreen(false);
         });
     </script>
 </body>
